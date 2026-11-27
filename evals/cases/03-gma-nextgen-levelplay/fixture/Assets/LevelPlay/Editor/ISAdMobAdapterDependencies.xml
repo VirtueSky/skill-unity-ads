@@ -1,0 +1,9 @@
+<dependencies>
+  <unityversion>5.38.0.0</unityversion>
+  <androidPackages>
+    <androidPackage spec="com.unity3d.ads-mediation:admob-adapter:5.20.0"/>
+  </androidPackages>
+  <iosPods>
+    <iosPod name="IronSourceAdMobAdapter" version="5.20.0.0"/>
+  </iosPods>
+</dependencies>

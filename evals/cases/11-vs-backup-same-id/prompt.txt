@@ -1,0 +1,1 @@
+Từ khi bật backup ad unit cho rewarded MAX trong VirtueSky.Ads, revenue rewarded trên Firebase/AppsFlyer cao gần gấp đôi dashboard MAX và callback OnCompleted thỉnh thoảng chạy 2 lần (người chơi nhận thưởng 2 lần). Settings ở Assets/_Root/Resources/AdSettings.asset, module ở Assets/Sunflower/Advertising. Tìm nguyên nhân và cách sửa. Không sửa file.

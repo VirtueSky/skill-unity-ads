@@ -1,0 +1,10 @@
+Analyzing dependencies
+[!] CocoaPods could not find compatible versions for pod "MolocoSDKiOS":
+  In Podfile:
+    GoogleMobileAdsMediationMoloco (= 4.12.0.0) was resolved to 4.12.0.0, which depends on
+      MolocoSDKiOS (= 4.12.0)
+
+    IronSourceMolocoAdapter (= 5.22.0.0) was resolved to 5.22.0.0, which depends on
+      MolocoSDKiOS (= 4.13.0)
+
+Unity: iOS framework addition failed due to a CocoaPods installation failure. This will likely result in a non-functional Xcode project.

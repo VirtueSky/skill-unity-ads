@@ -1,0 +1,1 @@
+Game dùng AdMob (plugin Google Mobile Ads Unity) làm mediation chính và LevelPlay làm mediation phụ. Vừa update Google adapter của LevelPlay qua Network Manager thì build Android lỗi duplicate class (Logs/gradle_error.log). Giải thích nguyên nhân và các lựa chọn xử lý, kèm ưu nhược điểm. Không sửa file.

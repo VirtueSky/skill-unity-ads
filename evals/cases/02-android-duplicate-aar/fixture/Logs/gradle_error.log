@@ -1,0 +1,11 @@
+> Task :launcher:checkReleaseDuplicateClasses FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':launcher:checkReleaseDuplicateClasses'.
+> A failure occurred while executing com.android.build.gradle.internal.tasks.CheckDuplicatesRunnable
+   > Duplicate class com.applovin.adview.AppLovinAdView found in modules applovin-sdk-12.6.1.aar -> applovin-sdk-12.6.1-runtime (:applovin-sdk-12.6.1:) and applovin-sdk-13.7.0.aar -> applovin-sdk-13.7.0-runtime (com.applovin:applovin-sdk:13.7.0)
+     Duplicate class com.applovin.mediation.MaxAd found in modules applovin-sdk-12.6.1.aar -> applovin-sdk-12.6.1-runtime (:applovin-sdk-12.6.1:) and applovin-sdk-13.7.0.aar -> applovin-sdk-13.7.0-runtime (com.applovin:applovin-sdk:13.7.0)
+
+BUILD FAILED in 1m 12s

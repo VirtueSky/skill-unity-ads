@@ -1,0 +1,8 @@
+<dependencies>
+  <androidPackages>
+    <androidPackage spec="com.google.android.gms:play-services-ads:25.5.0"/>
+  </androidPackages>
+  <iosPods>
+    <iosPod name="Google-Mobile-Ads-SDK" version="~> 13.12"/>
+  </iosPods>
+</dependencies>

@@ -1,0 +1,6 @@
+PlayerSettings:
+  applicationIdentifier:
+    Android: com.studio.runner
+  scriptingDefineSymbols:
+    Android: VIRTUESKY_ADS;VIRTUESKY_APPLOVIN
+  additionalCompilerArguments: {}

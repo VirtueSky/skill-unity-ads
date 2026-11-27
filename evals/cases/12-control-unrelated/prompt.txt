@@ -1,0 +1,1 @@
+Scene gameplay của mình bị tụt FPS xuống ~30 trên Android tầm trung khi có nhiều hiệu ứng particle nổ cùng lúc. Code spawn hiệu ứng ở Assets/Scripts/ExplosionSpawner.cs. Gợi ý cách tối ưu. Không sửa file.

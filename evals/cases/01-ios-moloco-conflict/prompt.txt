@@ -1,0 +1,1 @@
+Project Unity này chạy AdMob và LevelPlay song song. Build iOS xong thì không có file .xcworkspace, log pod install mình để ở Logs/pod_install.log. Hãy tìm nguyên nhân và đề xuất cách sửa cụ thể (version nào, sửa ở file nào). Đừng sửa file, chỉ phân tích và đề xuất.

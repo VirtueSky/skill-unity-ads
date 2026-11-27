@@ -1,0 +1,5 @@
+> Task :launcher:checkReleaseDuplicateClasses FAILED
+Execution failed for task ':launcher:checkReleaseDuplicateClasses'.
+   > Duplicate class com.google.android.gms.ads.AdRequest found in modules ads-mobile-sdk-1.7.0.aar -> ads-mobile-sdk-1.7.0-runtime (com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0) and play-services-ads-api-25.5.0.aar -> play-services-ads-api-25.5.0-runtime (com.google.android.gms:play-services-ads-api:25.5.0)
+     Duplicate class com.google.android.gms.ads.MobileAds found in modules ads-mobile-sdk-1.7.0.aar -> ads-mobile-sdk-1.7.0-runtime (com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0) and play-services-ads-api-25.5.0.aar -> play-services-ads-api-25.5.0-runtime (com.google.android.gms:play-services-ads-api:25.5.0)
+BUILD FAILED in 58s

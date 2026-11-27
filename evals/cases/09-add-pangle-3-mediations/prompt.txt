@@ -1,0 +1,1 @@
+Monet muốn bật Pangle cho cả 3 mediation đang dùng trong project này: AdMob, AppLovin MAX và LevelPlay. Hãy cho mình: tên artifact Android và tên pod iOS của adapter Pangle ở từng mediation, version nên dùng sao cho cả 3 không conflict với nhau (Android lẫn iOS), cần thêm Maven repository nào, và các lưu ý khi bật Pangle. Không sửa file.

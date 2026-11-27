@@ -1,0 +1,9 @@
+<dependencies>
+  <unityversion>5.32.0.0</unityversion>
+  <androidPackages>
+    <androidPackage spec="com.unity3d.ads-mediation:moloco-adapter:5.23.0"/>
+  </androidPackages>
+  <iosPods>
+    <iosPod name="IronSourceMolocoAdapter" version="5.22.0.0"/>
+  </iosPods>
+</dependencies>

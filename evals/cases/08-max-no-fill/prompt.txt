@@ -1,0 +1,1 @@
+Build test Android dùng AppLovin MAX (module VirtueSky.Ads), interstitial và rewarded đều không load được, log ở Logs/logcat.txt. Mediation Debugger vẫn mở được và báo SDK initialized. Trên dashboard MAX, app được đăng ký với package com.studio.puzzle. Giúp mình tìm nguyên nhân theo thứ tự ưu tiên. Không sửa file.

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review câu trả lời: có skill vs không skill</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --border: rgba(11,11,11,0.10);
+    --series-1: #257de0; --series-2: #f47230; --good-text: #006c10; --critical: #dc3c3d;
+    --wash: rgba(37,125,224,0.08); --wash-2: rgba(244,114,48,0.08); --code: rgba(11,11,11,0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark; --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --border: rgba(255,255,255,0.10); --series-1: #338ced; --series-2: #e76624; --good-text: #53c556;
+      --wash: rgba(51,140,237,0.12); --wash-2: rgba(231,102,36,0.12); --code: rgba(255,255,255,0.06);
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark; --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --border: rgba(255,255,255,0.10); --series-1: #338ced; --series-2: #e76624; --good-text: #53c556;
+    --wash: rgba(51,140,237,0.12); --wash-2: rgba(231,102,36,0.12); --code: rgba(255,255,255,0.06);
+  }
+  * { box-sizing: border-box; } html, body { margin: 0; }
+  .viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh; font: 14px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .layout { display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+  aside { border-right: 1px solid var(--grid); padding: 18px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface-1); }
+  aside h1 { font-size: 15px; margin: 0 6px 4px; font-weight: 650; }
+  aside p { color: var(--text-secondary); font-size: 12px; margin: 0 6px 12px; }
+  .case-btn { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; color: var(--text-primary); background: none; border: 0; border-radius: 8px; padding: 7px 8px; cursor: pointer; }
+  .case-btn:hover { background: var(--wash); }
+  .case-btn.on { background: var(--wash); font-weight: 650; }
+  .case-btn .sc { display: block; font-size: 11.5px; color: var(--text-secondary); font-weight: 400; font-variant-numeric: tabular-nums; }
+  main { padding: 22px 26px 60px; min-width: 0; }
+  .topbar { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  h2 { font-size: 21px; margin: 0 0 6px; font-weight: 650; }
+  .muted { color: var(--text-secondary); }
+  button.theme { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin: 12px 0; }
+  .card h3 { font-size: 13px; color: var(--text-secondary); margin: 0 0 6px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+  .prompt { white-space: pre-wrap; }
+  .summary { border-left: 4px solid var(--series-1); }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 16px 0 8px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--surface-1); }
+  .seg button { font: inherit; font-size: 13px; color: var(--text-primary); background: none; border: 0; padding: 6px 14px; cursor: pointer; border-right: 1px solid var(--border); }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--wash); font-weight: 650; }
+  .seg button .s { color: var(--text-secondary); font-size: 12px; margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .verdict { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .pill { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .win { color: var(--good-text); } .lose { color: var(--critical); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  @media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } .layout { grid-template-columns: 1fr; } aside { position: static; height: auto; } }
+  .col { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; min-width: 0; display: flex; flex-direction: column; }
+  .col-head { padding: 12px 16px; border-bottom: 1px solid var(--grid); border-radius: 12px 12px 0 0; }
+  .col.skill .col-head { background: var(--wash); } .col.base .col-head { background: var(--wash-2); }
+  .col-head .t { font-weight: 650; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .col-head .score { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .col-head .meta { font-size: 12px; color: var(--text-secondary); }
+  details.notes { padding: 8px 16px; border-bottom: 1px solid var(--grid); font-size: 13px; }
+  details.notes summary { cursor: pointer; color: var(--text-secondary); font-weight: 600; }
+  .nl { margin: 6px 0 2px; font-weight: 650; font-size: 12px; }
+  .nl.hit { color: var(--good-text); } .nl.miss { color: var(--text-secondary); } .nl.red { color: var(--critical); }
+  details.notes ul { margin: 2px 0 6px; padding-left: 18px; } details.notes li { margin: 2px 0; }
+  .answer { padding: 6px 18px 16px; overflow-x: auto; }
+  .answer.clamp { max-height: 720px; overflow-y: auto; }
+  .md h1, .md h2, .md h3, .md h4 { font-size: 15px; margin: 14px 0 6px; font-weight: 650; }
+  .md h1 { font-size: 17px; } .md h2 { font-size: 16px; }
+  .md p { margin: 6px 0; } .md ul, .md ol { margin: 4px 0 8px; padding-left: 22px; } .md li { margin: 2px 0; }
+  .md code { font: 12.5px ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--code); padding: 1px 4px; border-radius: 4px; }
+  .md pre { background: var(--code); border-radius: 8px; padding: 10px 12px; overflow-x: auto; margin: 8px 0; }
+  .md pre code { background: none; padding: 0; font-size: 12.5px; }
+  .md table { border-collapse: collapse; margin: 8px 0; font-size: 13px; display: block; overflow-x: auto; }
+  .md th, .md td { border: 1px solid var(--grid); padding: 5px 8px; text-align: left; vertical-align: top; }
+  .md th { background: var(--code); }
+  .md blockquote { margin: 6px 0; padding: 4px 12px; border-left: 3px solid var(--grid); color: var(--text-secondary); }
+  .md a { color: var(--series-1); }
+  .toggle { font-size: 12px; color: var(--text-secondary); margin-left: auto; }
+  .toggle label { cursor: pointer; }
+  .note-amb { font-size: 12px; color: var(--text-secondary); padding: 6px 16px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="layout">
+  <aside>
+    <h1>Review câu trả lời</h1>
+    <p>Có skill vs không skill · kết quả mới nhất của từng bài. Điểm: Claude / Codex (có skill – không skill).</p>
+    <div id="caseList"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+const state = { c: 0, agent: 'claude', rep: 0, clamp: true };
+
+// ---------- tiny markdown renderer (headings, lists, tables, code, quotes, inline) ----------
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function inline(s) {
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  s = esc(s);
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1');                 // local file links: keep text only
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  s = s.replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,:;!?]|$)/g, '$1<i>$2</i>');
+  s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
+  return s;
+}
+function md(src) {
+  const L = src.replace(/\r/g, '').split('\n'); let out = '', i = 0;
+  const isTableRow = l => /^\s*\|.*\|\s*$/.test(l);
+  while (i < L.length) {
+    let l = L[i];
+    if (/^\s*```/.test(l)) { const buf = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]); i++; out += `<pre><code>${esc(buf.join('\n'))}</code></pre>`; continue; }
+    if (/^#{1,6}\s/.test(l)) { const n = Math.min(l.match(/^#+/)[0].length, 4); out += `<h${n}>${inline(l.replace(/^#+\s*/, ''))}</h${n}>`; i++; continue; }
+    if (isTableRow(l) && i + 1 < L.length && /^\s*\|?\s*:?-{2,}/.test(L[i + 1])) {
+      const row = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim()));
+      let h = `<table><tr>${row(l).map(c => `<th>${c}</th>`).join('')}</tr>`; i += 2;
+      while (i < L.length && isTableRow(L[i])) h += `<tr>${row(L[i++]).map(c => `<td>${c}</td>`).join('')}</tr>`;
+      out += h + '</table>'; continue;
+    }
+    if (/^\s*([-*+]|\d+[.)])\s+/.test(l)) {
+      const ordered = /^\s*\d+[.)]/.test(l); let h = ordered ? '<ol>' : '<ul>';
+      while (i < L.length && (/^\s*([-*+]|\d+[.)])\s+/.test(L[i]) || (/^\s{2,}\S/.test(L[i]) && !/^\s*```/.test(L[i])))) {
+        if (/^\s*([-*+]|\d+[.)])\s+/.test(L[i])) h += `<li>${inline(L[i].replace(/^\s*([-*+]|\d+[.)])\s+/, ''))}</li>`;
+        else h = h.replace(/<\/li>$/, ' ' + inline(L[i].trim()) + '</li>');
+        i++;
+      }
+      out += h + (ordered ? '</ol>' : '</ul>'); continue;
+    }
+    if (/^\s*>/.test(l)) { const buf = []; while (i < L.length && /^\s*>/.test(L[i])) buf.push(L[i++].replace(/^\s*>\s?/, '')); out += `<blockquote>${inline(buf.join(' '))}</blockquote>`; continue; }
+    if (!l.trim()) { i++; continue; }
+    const buf = []; while (i < L.length && L[i].trim() && !/^\s*(```|#{1,6}\s|>|[-*+]\s|\d+[.)]\s)/.test(L[i]) && !isTableRow(L[i])) buf.push(L[i++]);
+    if (!buf.length) { buf.push(L[i++]); }
+    out += `<p>${inline(buf.join(' '))}</p>`;
+  }
+  return out;
+}
+
+// ---------- UI ----------
+const fmt = v => (Number.isFinite(v) ? (Math.round(v * 10) / 10).toString().replace('.', ',') : '–');
+const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+const winLabel = w => w === 'skill' ? '<span class="pill win">✓ Có skill thắng</span>' : w === 'baseline' ? '<span class="pill lose">✕ Không skill thắng</span>' : '<span class="pill">= Hoà</span>';
+
+function caseScores(c, a) { const r = c.agents[a].reps; return r.length ? `${fmt(avg(r.map(x => x.skill_score)))}–${fmt(avg(r.map(x => x.baseline_score)))}` : '–'; }
+function renderList() {
+  document.getElementById('caseList').innerHTML = DATA.map((c, i) => {
+    const title = c.name.slice(3).replace(/-/g, ' ');
+    return `<button class="case-btn ${i === state.c ? 'on' : ''}" data-i="${i}"><b>${c.id}</b> · ${title}<span class="sc">Claude ${caseScores(c, 'claude')} · Codex ${caseScores(c, 'codex')}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.case-btn').forEach(b => b.onclick = () => { state.c = +b.dataset.i; state.rep = 0; render(); window.scrollTo(0, 0); });
+}
+function notesHtml(n) {
+  if (!n) return '';
+  const sec = (cls, label, arr) => arr && arr.length ? `<div class="nl ${cls}">${label}</div><ul>${arr.map(x => `<li>${inline(x)}</li>`).join('')}</ul>` : '';
+  return `<details class="notes" open><summary>Nhận xét của giám khảo</summary>${sec('hit', '✓ Đúng / đạt', n.hit)}${sec('miss', '○ Thiếu', n.miss)}${sec('red', '✕ Lỗi (red flag)', n.red)}</details>`;
+}
+function colHtml(kind, r, side) {
+  const s = r[side]; const score = side === 'skill' ? r.skill_score : r.baseline_score;
+  const meta = [s.tokens ? `${Math.round(s.tokens / 1000)}K token vào` : '', s.wall ? `${s.wall}s` : '', s.cost != null ? `$${s.cost.toFixed(3)}` : ''].filter(Boolean).join(' · ');
+  return `<div class="col ${kind}">
+    <div class="col-head"><div class="t"><span><span class="dot" style="background:var(--series-${kind === 'skill' ? 1 : 2})"></span> ${kind === 'skill' ? 'Có skill' : 'Không skill'}</span><span class="score">${fmt(score)}<span class="muted" style="font-size:13px">/10</span></span></div><div class="meta">${meta}</div></div>
+    ${notesHtml(s.notes)}
+    <div class="answer md ${state.clamp ? 'clamp' : ''}">${md(s.answer || '(không có câu trả lời)')}</div>
+  </div>`;
+}
+function render() {
+  renderList();
+  const c = DATA[state.c], A = c.agents[state.agent], r = A.reps[state.rep];
+  const agentBtn = a => { const x = c.agents[a]; return `<button class="${state.agent === a ? 'on' : ''}" data-a="${a}">${a === 'claude' ? 'Claude Code' : 'Codex'}<span class="s">${caseScores(c, a)}</span></button>`; };
+  const repBtn = (x, k) => `<button class="${state.rep === k ? 'on' : ''}" data-r="${k}">Lần ${x.rep}<span class="s">${fmt(x.skill_score)}–${fmt(x.baseline_score)}</span></button>`;
+  const amb = r && r.ambiguous ? `<div class="note-amb">Hai câu bằng điểm nên không xác định được nhận xét A/B thuộc bên nào; xem lý do chấm ở trên.</div>` : '';
+  document.getElementById('main').innerHTML = `
+    <div class="topbar"><div><h2>Bài ${c.id} · ${c.name.slice(3).replace(/-/g, ' ')}</h2>
+      <div class="muted">Bẫy: ${esc(c.trap)} · Claude và Codex dùng <b>skill bản ${A.skillVersion}</b> (${A.run})</div></div>
+      <button class="theme" id="themeBtn" type="button"></button></div>
+    <div class="card"><h3>Đề bài agent nhận được</h3><div class="prompt">${esc(c.prompt)}</div></div>
+    <div class="card summary"><h3>Khác biệt chính giữa có skill và không skill</h3><div>${c.summary}</div></div>
+    <div class="controls">
+      <div class="seg" id="segAgent">${agentBtn('claude')}${agentBtn('codex')}</div>
+      <div class="seg" id="segRep">${A.reps.map(repBtn).join('')}</div>
+      <span class="toggle"><label><input type="checkbox" id="clamp" ${state.clamp ? 'checked' : ''}> Giới hạn chiều cao câu trả lời</label></span>
+    </div>
+    ${r ? `<div class="card"><div class="verdict">${winLabel(r.winner)}<span>Có skill <b>${fmt(r.skill_score)}</b> · Không skill <b>${fmt(r.baseline_score)}</b></span></div><p style="margin:8px 0 0">${inline(r.reason)}</p></div>
+    ${amb}<div class="cols">${colHtml('skill', r, 'skill')}${colHtml('base', r, 'base')}</div>` : '<p class="muted">Không có dữ liệu.</p>'}
+  `;
+  document.querySelectorAll('#segAgent button').forEach(b => b.onclick = () => { state.agent = b.dataset.a; state.rep = 0; render(); });
+  document.querySelectorAll('#segRep button').forEach(b => b.onclick = () => { state.rep = +b.dataset.r; render(); });
+  document.getElementById('clamp').onchange = e => { state.clamp = e.target.checked; render(); };
+  const root = document.documentElement, btn = document.getElementById('themeBtn');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  btn.textContent = isDark() ? 'Chế độ sáng' : 'Chế độ tối';
+  btn.onclick = () => { root.dataset.theme = isDark() ? 'light' : 'dark'; render(); };
+  history.replaceState(null, '', `#${c.id}-${state.agent}-${state.rep + 1}`);
+}
+(function init() {
+  const m = location.hash.match(/^#(\d\d)-(claude|codex)-(\d)$/);
+  if (m) { const i = DATA.findIndex(c => c.id === m[1]); if (i >= 0) { state.c = i; state.agent = m[2]; state.rep = Math.max(0, +m[3] - 1); } }
+  render();
+})();
+</script>
+</body>
+</html>

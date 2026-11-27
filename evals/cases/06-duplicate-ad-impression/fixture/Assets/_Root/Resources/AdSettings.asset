@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_Name: AdSettings
+  runtimeInitType: 1
+  mediationLoadMode: 0
+  currentMediation: 1
+  useAppLovin: 0
+  useAdmob: 1
+  useLevelPlay: 0
+  enableTrackAdRevenue: 1
+  excuteCallbackOnMainThread: 1
+  enableGDPR: 1
+  autoTrackingAdImpressionAdmob: 1
+  admobInterstitialAdUnit:
+    androidId: ca-app-pub-1111111111111111/2222222222
+  admobRewardAdUnit:
+    androidId: ca-app-pub-1111111111111111/3333333333

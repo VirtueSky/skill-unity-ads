@@ -1,0 +1,3 @@
+results/
+.vendor/
+smoke/run-case-*.log

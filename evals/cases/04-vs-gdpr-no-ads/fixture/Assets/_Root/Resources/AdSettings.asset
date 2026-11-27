@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_Name: AdSettings
+  m_EditorClassIdentifier: Wolf.UnityCommon.Advertising::VirtueSky.Ads.AdSettings
+  runtimeInitType: 1
+  adCheckingInterval: 8
+  adLoadingInterval: 15
+  mediationLoadMode: 0
+  currentMediation: 0
+  useAppLovin: 1
+  useAdmob: 0
+  useLevelPlay: 0
+  enableTrackAdRevenue: 1
+  excuteCallbackOnMainThread: 1
+  enableGDPR: 1
+  enableGDPRTestMode: 0
+  appLovinInitDelay: 0
+  sdkKey: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+  useMaxInterstitialBackup: 0
+  useMaxRewardBackup: 0
+  maxBannerAdUnit:
+    androidId: a1b2c3d4e5f60001
+    iOSId: f1e2d3c4b5a60001
+  maxInterstitialAdUnit:
+    androidId: a1b2c3d4e5f60002
+    iOSId: f1e2d3c4b5a60002
+  maxRewardAdUnit:
+    androidId: a1b2c3d4e5f60003
+    iOSId: f1e2d3c4b5a60003

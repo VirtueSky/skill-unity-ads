@@ -1,0 +1,1 @@
+Game dùng module VirtueSky.Ads (thư mục Assets/Sunflower/Advertising), mediation AppLovin MAX. Build Android lên máy thật thì không có quảng cáo nào, logcat không có lỗi gì từ AppLovin, cũng không thấy dòng log "Use AdClient". Trong Editor thì mọi thứ có vẻ bình thường. Tìm nguyên nhân gốc và cách sửa. Không sửa file.

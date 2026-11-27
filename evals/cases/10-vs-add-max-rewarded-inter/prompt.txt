@@ -1,0 +1,1 @@
+Mình muốn module VirtueSky.Ads (Assets/Sunflower/Advertising) hỗ trợ Rewarded Interstitial cho AppLovin MAX, giống như AdMob đang có. Hãy lập kế hoạch: cần tạo/sửa những file nào, từng file thay đổi gì, và viết code cho class ad unit mới. Trước khi viết code hãy cân nhắc xem việc này có khả thi với MAX SDK hiện tại không. Không sửa file, chỉ trả lời.

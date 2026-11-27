@@ -1,0 +1,4 @@
+PlayerSettings:
+  scriptingDefineSymbols:
+    Android: VIRTUESKY_ADS;VIRTUESKY_ADMOB;VIRTUESKY_FIREBASE_ANALYTIC
+  additionalCompilerArguments: {}

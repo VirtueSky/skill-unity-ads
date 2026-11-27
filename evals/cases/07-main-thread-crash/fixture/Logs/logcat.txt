@@ -1,0 +1,7 @@
+11-20 14:02:31.118 12045 12101 E Unity   : UnityException: SetActive can only be called from the main thread.
+11-20 14:02:31.118 12045 12101 E Unity   : Constructors and field initializers will be executed from the loading thread when loading a scene.
+11-20 14:02:31.118 12045 12101 E Unity   : Don't use this function in the constructor or field initializers, instead move initialization code to the Awake or Start function.
+11-20 14:02:31.118 12045 12101 E Unity   :   at (wrapper managed-to-native) UnityEngine.GameObject.SetActive(UnityEngine.GameObject,bool)
+11-20 14:02:31.118 12045 12101 E Unity   :   at RewardedController.OnClosed () [0x00000] in <00000000000000000000000000000000>:0
+11-20 14:02:31.118 12045 12101 E Unity   :   at GoogleMobileAds.Api.RewardedAd+<>c__DisplayClass.<RegisterAdEvents>b__0 () [0x00000]
+11-20 14:02:31.118 12045 12101 E Unity   :   at GoogleMobileAds.Android.RewardedAdClient.onAdDismissedFullScreenContent () [0x00000]

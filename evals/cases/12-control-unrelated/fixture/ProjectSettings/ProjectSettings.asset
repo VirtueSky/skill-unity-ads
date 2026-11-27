@@ -1,0 +1,5 @@
+PlayerSettings:
+  productName: Shooter
+  scriptingDefineSymbols:
+    Android: VIRTUESKY_ADS;VIRTUESKY_APPLOVIN
+  additionalCompilerArguments: {}

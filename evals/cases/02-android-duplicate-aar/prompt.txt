@@ -1,0 +1,1 @@
+Sau khi update AppLovin MAX plugin thì build Android bị lỗi, log ở Logs/gradle_error.log. Nguyên nhân là gì và sửa thế nào? Chỉ phân tích, chưa sửa file.

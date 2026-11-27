@@ -1,0 +1,9 @@
+PlayerSettings:
+  productName: Puzzle Dev
+  applicationIdentifier:
+    Android: com.studio.puzzle.dev
+    iPhone: com.studio.puzzle
+  scriptingDefineSymbols:
+    Android: VIRTUESKY_ADS;VIRTUESKY_APPLOVIN
+    iPhone: VIRTUESKY_ADS;VIRTUESKY_APPLOVIN
+  additionalCompilerArguments: {}

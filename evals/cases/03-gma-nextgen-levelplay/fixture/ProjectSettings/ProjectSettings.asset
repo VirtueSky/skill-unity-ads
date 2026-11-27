@@ -1,0 +1,6 @@
+PlayerSettings:
+  applicationIdentifier:
+    Android: com.studio.merge
+  scriptingDefineSymbols:
+    Android: VIRTUESKY_ADS;VIRTUESKY_ADMOB;VIRTUESKY_LEVELPLAY
+  additionalCompilerArguments: {}

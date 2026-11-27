@@ -1,0 +1,4 @@
+PlayerSettings:
+  scriptingDefineSymbols:
+    Android: VIRTUESKY_ADS;VIRTUESKY_APPLOVIN
+  additionalCompilerArguments: {}

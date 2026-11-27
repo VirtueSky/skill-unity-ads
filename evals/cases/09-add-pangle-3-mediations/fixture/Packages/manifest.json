@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "com.google.ads.mobile": "11.7.0",
+    "com.unity.services.levelplay": "9.8.0"
+  }
+}

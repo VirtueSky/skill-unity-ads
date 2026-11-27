@@ -1,0 +1,1 @@
+Người chơi báo: bấm nút xem quảng cáo nhận coin trong shop thì có lúc không nhận được gì, có lúc lại nhận x2, x3 coin, kể cả khi họ tắt quảng cáo giữa chừng. Code nút ở Assets/Scripts/ShopRewardButton.cs, dùng module VirtueSky.Ads (Assets/Sunflower/Advertising). Tìm tất cả lỗi và viết lại hàm OnClickWatchAd cho đúng (chỉ trả lời, không sửa file).

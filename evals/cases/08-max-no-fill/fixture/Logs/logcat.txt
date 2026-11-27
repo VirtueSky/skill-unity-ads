@@ -1,0 +1,8 @@
+11-21 09:14:02.551 8812 8812 I AppLovinSdk: [AppLovinSdk] Initializing SDK in MAX environment...
+11-21 09:14:03.904 8812 8840 I AppLovinSdk: [AppLovinSdk] SDK initialized
+11-21 09:14:03.990 8812 8812 I Unity   : Advertising: Load MaxInterstitialAd: a1b2c3d4e5f60002
+11-21 09:14:03.992 8812 8812 I Unity   : Advertising: Load MaxRewardedAd: a1b2c3d4e5f60003
+11-21 09:14:05.310 8812 8840 W Unity   : Advertising: MaxInterstitialAd FailedToLoad: a1b2c3d4e5f60002, errorCode: 204, errorMessage: No Fill
+11-21 09:14:05.402 8812 8840 W Unity   : Advertising: MaxRewardedAd FailedToLoad: a1b2c3d4e5f60003, errorCode: 204, errorMessage: No Fill
+11-21 09:14:20.014 8812 8812 I Unity   : Advertising: Load MaxInterstitialAd: a1b2c3d4e5f60002
+11-21 09:14:21.377 8812 8840 W Unity   : Advertising: MaxInterstitialAd FailedToLoad: a1b2c3d4e5f60002, errorCode: 204, errorMessage: No Fill

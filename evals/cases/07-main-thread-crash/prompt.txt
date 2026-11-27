@@ -1,0 +1,1 @@
+Project này tự tích hợp Google Mobile Ads (không dùng module nào). Trên Android, thỉnh thoảng sau khi đóng rewarded ad thì game crash/đơ UI, log ở Logs/logcat.txt. Code ở Assets/Scripts/RewardedController.cs. Tìm nguyên nhân, chỉ ra mọi vấn đề liên quan đến thread trong file và đề xuất code sửa. Không sửa file.

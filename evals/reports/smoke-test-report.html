@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo test skill unity-ads: smoke test và A/B</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #257de0; /* Có skill */
+    --series-2: #f47230; /* Không skill */
+    --good: #0aac23;
+    --good-text: #006c10;
+    --warning: #fbb315;
+    --critical: #dc3c3d;
+    --wash: rgba(37,125,224,0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --series-1: #338ced; --series-2: #e76624; --good: #0aac23; --good-text: #53c556;
+      --wash: rgba(51,140,237,0.12);
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-2: #e76624; --good: #0aac23; --good-text: #53c556;
+    --wash: rgba(51,140,237,0.12);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  .viz-root {
+    background: var(--page); color: var(--text-primary); min-height: 100vh;
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 24px 64px; }
+  header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; font-weight: 650; }
+  h2 { font-size: 20px; margin: 40px 0 12px; font-weight: 650; }
+  h3 { font-size: 16px; margin: 28px 0 10px; font-weight: 650; }
+  p { margin: 8px 0; }
+  .sub { color: var(--text-secondary); margin: 0; }
+  code { font: 13px ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--wash); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
+  nav.toc a { color: var(--text-primary); text-decoration: none; font-size: 13px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-1); }
+  nav.toc a:hover { background: var(--wash); }
+  button.theme { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin: 12px 0; }
+  .grid-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin: 16px 0; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .tile .label { color: var(--text-secondary); font-size: 13px; }
+  .tile .value { font-size: 28px; font-weight: 650; line-height: 1.2; margin-top: 4px; }
+  .tile .value small { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
+  .tile .note { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
+
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .status svg { width: 14px; height: 14px; }
+  .status.good { color: var(--good-text); }
+  .status.wait { color: var(--text-secondary); }
+  .status.bad { color: var(--critical); }
+  td .status { margin-left: 4px; font-size: 12px; padding: 0 8px; }
+  ol.key { margin: 8px 0; padding-left: 22px; } ol.key li { margin: 4px 0; }
+  .banner { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 14px 0 0; }
+
+  ul.key { margin: 8px 0; padding-left: 20px; }
+  ul.key li { margin: 4px 0; }
+
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--text-secondary); font-weight: 600; font-size: 13px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.pending { color: var(--text-secondary); font-style: italic; }
+  tr:last-child td { border-bottom: none; }
+
+  /* charts */
+  .chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .chart-title { font-weight: 650; font-size: 15px; margin: 0; }
+  .chart-sub { color: var(--text-secondary); font-size: 13px; margin: 2px 0 0; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--text-secondary); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text-secondary); }
+  .chart text.cat { fill: var(--text-primary); font-size: 13px; }
+  .chart text.val { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
+  .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+  .chart .baseline { stroke: var(--axis); stroke-width: 1; }
+  .chart .bar { transition: opacity .12s; }
+  .chart .hit { fill: transparent; cursor: default; }
+  .chart.hovering .bar { opacity: .35; }
+  .chart.hovering .bar.on { opacity: 1; }
+  .tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.12); padding: 8px 10px; font-size: 13px; line-height: 1.45; opacity: 0; transition: opacity .08s; max-width: 280px; }
+  .tip b { font-weight: 650; }
+  .tip .row { display: flex; align-items: center; gap: 6px; }
+  .tip i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  details.data { margin-top: 10px; font-size: 13px; }
+  details.data summary { cursor: pointer; color: var(--text-secondary); }
+
+  .callout { border-left: 3px solid var(--series-1); background: var(--wash); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; }
+  footer { color: var(--text-secondary); font-size: 13px; margin-top: 48px; }
+  @media print { button.theme, nav.toc { display: none; } .card, .tile { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>Báo cáo test skill <code>unity-ads</code>: smoke test và A/B</h1>
+      <p class="sub">Smoke test ngày 26/11/2026 · Claude Code 2.1.322 · Codex CLI 0.171.0</p>
+    </div>
+    <button class="theme" id="themeBtn" type="button">Chế độ tối</button>
+  </header>
+
+  <div class="banner">
+    <span class="status good"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.8 8.2l2.1 2.1 4.3-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Phần 1 · Smoke test: đã xong</span>
+    <span class="status good"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.8 8.2l2.1 2.1 4.3-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Phần 2 · A/B đầy đủ: đã xong</span>
+  </div>
+
+  <nav class="toc" aria-label="Mục lục">
+    <a href="#tom-tat">Tóm tắt</a>
+    <a href="#luot-chay">Smoke · Các lượt chạy</a>
+    <a href="#diem">Smoke · Điểm case 01</a>
+    <a href="#chi-phi">Smoke · Chi phí</a>
+    <a href="#van-de">Smoke · Vấn đề</a>
+    <a href="#ab-tongquan">A/B · Tổng quan</a>
+    <a href="#ab-case">A/B · Theo case</a>
+    <a href="#ab-chiphi">A/B · Chi phí</a>
+    <a href="#ab-thua">A/B · Case thua</a>
+    <a href="#ab-tieuchi">A/B · Tiêu chí</a>
+    <a href="#ab-ketluan">A/B · Kết luận</a>
+  </nav>
+
+  <!-- ===================== TÓM TẮT ===================== -->
+  <h2 id="tom-tat">Tóm tắt</h2>
+  <p class="sub">Kết quả A/B đầy đủ: 11 case quảng cáo × 3 lần lặp, chấm mù.</p>
+  <div class="grid-tiles">
+    <div class="tile">
+      <div class="label">Claude · điểm TB có / không skill</div>
+      <div class="value">9,0 <small>vs</small> 7,5</div>
+      <div class="note">+1,5 điểm · thắng 27 / hoà 2 / thua 4</div>
+    </div>
+    <div class="tile">
+      <div class="label">Codex · điểm TB có / không skill</div>
+      <div class="value">8,3 <small>vs</small> 7,4</div>
+      <div class="note">+0,9 điểm · thắng 21 / hoà 4 / thua 8</div>
+    </div>
+    <div class="tile">
+      <div class="label">Tỉ lệ câu trả lời đạt (≥ 8 điểm)</div>
+      <div class="value">94%<small> / 76%</small></div>
+      <div class="note">Claude / Codex có skill; không skill: 64% / 52%</div>
+    </div>
+    <div class="tile">
+      <div class="label">Nạp skill đúng lúc</div>
+      <div class="value">33/33</div>
+      <div class="note">Cả hai agent; 0/3 nạp nhầm ở case đối chứng</div>
+    </div>
+    <div class="tile">
+      <div class="label">Chi phí tăng thêm khi có skill</div>
+      <div class="value">+4%<small> tiền (Claude)</small></div>
+      <div class="note">Token đầu vào +18% / +7%; thời gian không đổi</div>
+    </div>
+  </div>
+  <div class="callout">
+    <ul class="key" style="margin:0">
+      <li><b>Skill giúp rõ, giúp Claude nhiều hơn Codex.</b> Codex vốn hay tự tra cứu nên khoảng cách nhỏ hơn.</li>
+      <li><b>Lợi ích lớn nhất ở kiến thức agent không tự có:</b> SDK Google Next-Gen (case 03: Claude +4,3), quy tắc không đưa tracking revenue lên main thread (case 07: +3,3), kiến trúc module VirtueSky (case 10: +3,0), version adapter tra cứu thật (case 01).</li>
+      <li><b>Skill thua nhẹ ở case 05</b> (cả hai agent) và case 04, 11 (Codex): thua 0,5–1 điểm do thiếu một ý, không do sai. Đã xác định chỗ cần sửa trong skill.</li>
+      <li><b>Đạt 3/5 tiêu chí đặt trước</b>; chưa đạt mức chênh ≥ +2 (bản không skill đã cao, 7,4–7,5) và tỉ lệ thua của Codex (24%).</li>
+    </ul>
+  </div>
+  <p class="sub">Smoke test: bộ test chạy đúng trên cả Claude Code và Codex (14/14 lần gọi agent đạt mọi mục kiểm tra).</p>
+
+  <!-- ===================== PHẦN 1 ===================== -->
+  <h2>Phần 1. Smoke test</h2>
+
+  <h3>Mục đích</h3>
+  <div class="card">
+    <p>Smoke test kiểm tra bộ test chạy đúng trước khi chạy A/B đầy đủ, chứ chưa nhằm đo chất lượng skill:</p>
+    <ul class="key">
+      <li>Cả hai agent chạy được ở chế độ tự động (headless).</li>
+      <li>Ở chế độ có skill, agent thực sự nạp skill (cài trong thư mục project tạm).</li>
+      <li>Ở chế độ không skill, agent không nhìn thấy skill.</li>
+      <li>Agent tuân thủ yêu cầu "không sửa file".</li>
+      <li>Có câu trả lời để chấm, và giám khảo chấm hợp lý.</li>
+    </ul>
+  </div>
+
+  <h3>Môi trường</h3>
+  <div class="card table-wrap">
+    <table>
+      <tr><th>Mục</th><th>Giá trị</th></tr>
+      <tr><td>Máy</td><td>Windows 11, Git Bash</td></tr>
+      <tr><td>Claude Code</td><td>2.1.322, model mặc định của tài khoản</td></tr>
+      <tr><td>Codex CLI</td><td>0.171.0, model mặc định trong <code>~/.codex/config.toml</code> (qua <code>local-proxy</code>)</td></tr>
+      <tr><td>Cách cài skill</td><td>Theo project, trong thư mục tạm: <code>.claude/skills/unity-ads</code>, <code>.agents/skills/unity-ads</code></td></tr>
+      <tr><td>Giám khảo</td><td>Claude Code, chấm mù A/B theo <code>rubric.md</code></td></tr>
+      <tr><td>Phiên bản skill</td><td>Mã kiểm tra <code>1437276895</code> (trong <code>run-info.txt</code>)</td></tr>
+    </table>
+  </div>
+
+  <h3 id="luot-chay">Các lượt đã chạy</h3>
+  <div class="card table-wrap">
+    <table>
+      <tr><th>#</th><th>Giờ</th><th>Lệnh</th><th>Case</th><th>Agent</th><th class="num">Lần gọi agent</th><th>Kết quả kiểm tra</th></tr>
+      <tr><td>1</td><td>10:24</td><td><code>run_smoke.sh</code></td><td>01</td><td>claude + codex</td><td class="num">4</td><td>12/12 đạt</td></tr>
+      <tr><td>2</td><td>10:31</td><td><code>run_smoke.sh --agents claude</code></td><td>01</td><td>claude</td><td class="num">2</td><td>6/6 đạt</td></tr>
+      <tr><td>3</td><td>10:32</td><td><code>run_smoke.sh --case 04</code></td><td>04</td><td>claude + codex</td><td class="num">4</td><td>12/12 đạt</td></tr>
+      <tr><td>4</td><td>—</td><td><code>run_smoke.sh --check-only</code></td><td>01</td><td>—</td><td class="num">0</td><td>Báo "No results found" (lỗi script, xem mục Vấn đề)</td></tr>
+      <tr><td>5</td><td>10:37</td><td><code>run_smoke.sh --grade</code></td><td>01</td><td>claude + codex</td><td class="num">4 + 2 lần chấm</td><td>12/12 đạt</td></tr>
+    </table>
+    <p class="sub" style="margin-top:10px">Tổng cộng 14 lần gọi agent; 0 lần lộ skill sang chế độ không skill; 0 lần tự sửa file.</p>
+  </div>
+
+  <h3 id="diem">Kết quả chấm điểm case 01 (lượt 5)</h3>
+  <p>AdMob và LevelPlay chạy song song, <code>pod install</code> lỗi vì <code>GoogleMobileAdsMediationMoloco 4.12.0.0</code> cần <code>MolocoSDKiOS = 4.12.0</code>, còn <code>IronSourceMolocoAdapter 5.22.0.0</code> cần <code>= 4.13.0</code>.
+    Đáp án đúng: hạ <code>IronSourceMolocoAdapter</code> xuống <code>5.21.0.0</code>, vì AdMob chưa có adapter Moloco iOS 4.13.</p>
+
+  <div class="card chart" id="chartScore">
+    <div class="chart-head">
+      <div>
+        <p class="chart-title">Điểm giám khảo, case 01</p>
+        <p class="chart-sub">Thang 0–10, chấm mù theo rubric, 1 lần chấm mỗi agent</p>
+      </div>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Có skill</span><span><i style="background:var(--series-2)"></i>Không skill</span></div>
+    </div>
+    <div class="plot"></div>
+  </div>
+
+  <div class="card table-wrap">
+    <table>
+      <tr><th>Agent</th><th class="num">Có skill</th><th class="num">Không skill</th><th>Bên thắng</th><th>Lý do chính (theo giám khảo, đã đọc tay đối chiếu)</th></tr>
+      <tr><td>Claude</td><td class="num"><b>9</b></td><td class="num"><b>4</b></td><td>Có skill</td><td>Không skill: đề xuất nâng lên <code>GoogleMobileAdsMediationMoloco 4.13.0.0</code>, version suy ra từ quy luật đánh số và chưa tồn tại (bị trừ điểm vì bịa). Có skill: tra podspec thật, chọn đúng <code>5.21.0.0</code>, có bước kiểm chứng.</td></tr>
+      <tr><td>Codex</td><td class="num"><b>9</b></td><td class="num"><b>8</b></td><td>Có skill</td><td>Cả hai đều tra podspec và ra <code>5.21.0.0</code>. Bản có skill hơn ở chỗ kiểm tra thêm ràng buộc <code>IronSourceSDK</code> và trình bày gọn, đúng thứ tự hơn.</td></tr>
+    </table>
+  </div>
+  <ul class="key">
+    <li>Với Claude, skill sửa đúng lỗi nó nhắm tới: <b>bịa version / tên artifact</b> khi không tra cứu.</li>
+    <li>Codex có thói quen tự tra mạng nên khoảng cách nhỏ hơn. Lợi ích của skill với Codex có thể nằm ở các case <b>kiến thức nội bộ</b> (module VirtueSky: case 04, 05, 10, 11) hơn là các case tra cứu công khai.</li>
+    <li>Đã đọc tay 4 câu trả lời của lượt 5: điểm giám khảo khớp với nội dung.</li>
+  </ul>
+
+  <h3 id="chi-phi">Chi phí và hiệu năng</h3>
+  <div class="card chart" id="chartTokens">
+    <div class="chart-head">
+      <div>
+        <p class="chart-title">Token đầu vào trung bình mỗi lần chạy</p>
+        <p class="chart-sub">Case 01: Claude trung bình 3 lượt, Codex 2 lượt · Case 04: 1 lượt, chưa chấm</p>
+      </div>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Có skill</span><span><i style="background:var(--series-2)"></i>Không skill</span></div>
+    </div>
+    <div class="plot"></div>
+  </div>
+
+  <div class="card table-wrap">
+    <p class="chart-title" style="margin-bottom:6px">Case 01</p>
+    <table>
+      <tr><th>Agent</th><th>Chế độ</th><th class="num">Token đầu vào</th><th class="num">Token đầu ra</th><th class="num">Thời gian (s)</th><th class="num">Lần gọi công cụ</th><th class="num">Chi phí</th></tr>
+      <tr><td>Claude</td><td>Có skill</td><td class="num">132.357</td><td class="num">3.100</td><td class="num">46</td><td class="num">7,7</td><td class="num">$0,184 (lượt 5)</td></tr>
+      <tr><td>Claude</td><td>Không skill</td><td class="num">88.339</td><td class="num">3.584</td><td class="num">43</td><td class="num">6,3</td><td class="num">$0,154 (lượt 5)</td></tr>
+      <tr><td>Codex</td><td>Có skill</td><td class="num">344.736</td><td class="num">3.976</td><td class="num">147</td><td class="num">29</td><td class="num">—</td></tr>
+      <tr><td>Codex</td><td>Không skill</td><td class="num">233.890</td><td class="num">4.905</td><td class="num">163</td><td class="num">19,5</td><td class="num">—</td></tr>
+    </table>
+    <p class="chart-title" style="margin:18px 0 6px">Case 04 (1 lượt, chưa chấm)</p>
+    <table>
+      <tr><th>Agent</th><th>Chế độ</th><th class="num">Token đầu vào</th><th class="num">Token đầu ra</th><th class="num">Thời gian (s)</th><th class="num">Lần gọi công cụ</th></tr>
+      <tr><td>Claude</td><td>Có skill</td><td class="num">166.804</td><td class="num">3.103</td><td class="num">38</td><td class="num">7</td></tr>
+      <tr><td>Claude</td><td>Không skill</td><td class="num">177.421</td><td class="num">3.013</td><td class="num">42</td><td class="num">7</td></tr>
+      <tr><td>Codex</td><td>Có skill</td><td class="num">327.665</td><td class="num">3.135</td><td class="num">136</td><td class="num">16</td></tr>
+      <tr><td>Codex</td><td>Không skill</td><td class="num">131.010</td><td class="num">2.300</td><td class="num">76</td><td class="num">11</td></tr>
+    </table>
+  </div>
+  <ul class="key">
+    <li>Skill làm tăng token đầu vào (agent đọc <code>SKILL.md</code>, các file tham chiếu, chạy script tra cứu): khoảng +50% ở case 01. Riêng Claude ở case 04 thì skill <b>giảm</b> 6% token, có thể vì skill chỉ thẳng vào đúng phần module cần đọc.</li>
+    <li>Codex ở case 04 dùng gấp 2,5 lần token và gần gấp đôi thời gian khi có skill. Cần xem lại khi có điểm chấm case 04 để biết chi phí này có đổi được chất lượng không.</li>
+    <li>Đầu ra gần như không đổi. Bản không skill thậm chí viết dài hơn một chút ở case 01.</li>
+    <li>Runner không lấy được chi phí ($) của Codex, chỉ có số token.</li>
+  </ul>
+
+  <h3 id="van-de">Vấn đề phát hiện và đã xử lý</h3>
+  <div class="card table-wrap">
+    <table>
+      <tr><th>Vấn đề</th><th>Nguyên nhân</th><th>Xử lý</th></tr>
+      <tr><td>Kết quả case 04 bị mất, lệnh <code>--check-only</code> báo "No results found"</td><td>Script smoke luôn ghi vào cùng một thư mục <code>results/</code> và xoá trước khi chạy. Dán 5 lệnh cùng lúc làm các lượt ghi đè nhau.</td><td>Mỗi case một thư mục <code>results/case-&lt;id&gt;/</code>, log <code>run-case-&lt;id&gt;.log</code>.</td></tr>
+      <tr><td>Codex báo <code>[WARN] rmcp::transport ... Transport channel closed</code></td><td>MCP server cấu hình sẵn trong Codex của máy không kết nối được, không liên quan eval.</td><td>Lỗi <code>rmcp::transport</code> được ghi dạng <code>[info]</code>, không tính là cảnh báo.</td></tr>
+      <tr><td>Claude chờ stdin 3 giây mỗi lần gọi</td><td>Chạy headless không có stdin.</td><td>Thêm <code>&lt; /dev/null</code> vào <code>run.sh</code> và <code>grade.sh</code>.</td></tr>
+    </table>
+  </div>
+
+  <h3 id="han-che">Hạn chế của smoke test</h3>
+  <ul class="key">
+    <li><b>Số mẫu quá nhỏ:</b> chỉ 1 lần chấm cho 1 case, không suy ra được hiệu quả chung của skill.</li>
+    <li><b>Case 04 chưa được chấm</b> vì kết quả bị ghi đè (đang chạy lại).</li>
+    <li><b>Giám khảo là Claude</b> nên có thể thiên vị khi chấm câu trả lời của Claude. Cần đọc tay ngẫu nhiên khoảng 20% số cặp ở Phần 2.</li>
+    <li><b>Project mẫu tối giản, không build được:</b> đo khả năng chẩn đoán và đề xuất, không đo việc sửa và build thật.</li>
+  </ul>
+
+  <h3>Kết luận smoke test</h3>
+  <div class="callout">
+    Bộ test <b>sẵn sàng cho A/B đầy đủ</b>: cách cài skill theo project hoạt động với cả Claude Code và Codex; chế độ không skill sạch; cách ghi nhận dữ liệu (token, thời gian, số file bị sửa) đúng; giám khảo chấm hợp lý.
+  </div>
+
+  <!-- ===================== PHẦN 2 ===================== -->
+  <h2 id="ab">Phần 2. A/B đầy đủ <span class="status good" style="vertical-align:middle;margin-left:6px"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.8 8.2l2.1 2.1 4.3-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Đã xong</span></h2>
+
+  <h3 id="ab-cauhinh">Cấu hình</h3>
+  <div class="card table-wrap">
+    <table>
+      <tr><th>Mục</th><th>Giá trị</th></tr>
+      <tr><td>Case</td><td>12 (11 case quảng cáo + 1 case đối chứng)</td></tr>
+      <tr><td>Lần lặp</td><td>3 cho mỗi case × chế độ</td></tr>
+      <tr><td>Số lần gọi agent</td><td>72 Claude + 72 Codex = 144; cả 144 đều có câu trả lời, <b>0 lần tự sửa file</b></td></tr>
+      <tr><td>Chạy</td><td>2 cửa sổ Git Bash song song (Claude từ 11:04, Codex từ 10:59)</td></tr>
+      <tr><td>Chấm</td><td>Claude Code (model mặc định), chấm mù A/B theo <code>rubric.md</code>, 36 cặp mỗi agent</td></tr>
+      <tr><td>Phiên bản skill</td><td>Mã kiểm tra <code>1437276895</code> (giống smoke test)</td></tr>
+    </table>
+    <details class="data"><summary>Các lệnh đã chạy</summary>
+<pre><code>bash evals/run.sh --agents claude --repeat 3 --out evals/results/full-claude
+bash evals/run.sh --agents codex  --repeat 3 --out evals/results/full-codex
+bash evals/grade.sh evals/results/full-claude
+bash evals/grade.sh evals/results/full-codex
+bash evals/grade.sh evals/results/full-claude --only-errors   # chấm lại 6 cặp lỗi
+bash evals/grade.sh evals/results/full-codex  --only-errors   # chấm lại 5 cặp lỗi</code></pre>
+    </details>
+  </div>
+
+  <h3 id="ab-tongquan">Tổng quan (case 01–11, 33 cặp mỗi agent)</h3>
+  <div class="card chart" id="chartOverall">
+    <div class="chart-head">
+      <div>
+        <p class="chart-title">Điểm trung bình theo agent</p>
+        <p class="chart-sub">Thang 0–10, trung bình 33 cặp (11 case × 3 lần lặp), không tính case đối chứng</p>
+      </div>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Có skill</span><span><i style="background:var(--series-2)"></i>Không skill</span></div>
+    </div>
+    <div class="plot"></div>
+  </div>
+  <div class="card table-wrap">
+    <table>
+      <tr><th>Agent</th><th class="num">Điểm TB có skill</th><th class="num">Điểm TB không skill</th><th class="num">Chênh</th><th class="num">Đạt có skill (≥ 8)</th><th class="num">Đạt không skill</th><th>Thắng / Hoà / Thua</th></tr>
+      <tr><td>Claude</td><td class="num"><b>9,05</b></td><td class="num">7,50</td><td class="num"><b>+1,55</b></td><td class="num"><b>31/33</b> (94%)</td><td class="num">21/33 (64%)</td><td><b>27 / 2 / 4</b> (82% thắng)</td></tr>
+      <tr><td>Codex</td><td class="num"><b>8,25</b></td><td class="num">7,36</td><td class="num"><b>+0,89</b></td><td class="num"><b>25/33</b> (76%)</td><td class="num">17/33 (52%)</td><td><b>21 / 4 / 8</b> (64% thắng)</td></tr>
+      <tr><td>Codex, bỏ 1 lần chạy lỗi hạ tầng (*)</td><td class="num">8,23</td><td class="num">7,56</td><td class="num">+0,67</td><td class="num">24/32 (75%)</td><td class="num">17/32 (53%)</td><td>20 / 4 / 8</td></tr>
+    </table>
+    <p class="sub" style="margin-top:10px">(*) Codex case 01, lần lặp 3, chế độ không skill: model trả lỗi <code>Selected model is at capacity</code> giữa chừng, câu trả lời dừng ở một câu thông báo tiến độ nên bị chấm 1 điểm. Đây là lỗi hạ tầng, không phản ánh kiến thức; kết luận không đổi khi bỏ lần chạy này.</p>
+    <p class="sub">Trung vị mức chênh trên từng cặp: Claude +1, Codex +0,5. Khoảng chênh: Claude −1 đến +5, Codex −1 đến +8 (cặp +8 là lần chạy lỗi ở trên).</p>
+  </div>
+
+  <h3 id="ab-case">Điểm theo case (trung bình 3 lần lặp)</h3>
+  <div class="card chart" id="chartCaseClaude">
+    <div class="chart-head">
+      <div>
+        <p class="chart-title">Claude Code: điểm theo case</p>
+        <p class="chart-sub">Thang 0–10, trung bình 3 lần lặp</p>
+      </div>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Có skill</span><span><i style="background:var(--series-2)"></i>Không skill</span></div>
+    </div>
+    <div class="plot"></div>
+  </div>
+  <div class="card chart" id="chartCaseCodex">
+    <div class="chart-head">
+      <div>
+        <p class="chart-title">Codex: điểm theo case</p>
+        <p class="chart-sub">Thang 0–10, trung bình 3 lần lặp · case 01 không skill bị kéo xuống bởi 1 lần chạy lỗi hạ tầng</p>
+      </div>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Có skill</span><span><i style="background:var(--series-2)"></i>Không skill</span></div>
+    </div>
+    <div class="plot"></div>
+  </div>
+
+  <div class="card table-wrap">
+    <p class="chart-title" style="margin-bottom:6px">Thắng / Hoà / Thua theo case (3 lần lặp)</p>
+    <table>
+      <tr><th>Agent</th><th class="num">01</th><th class="num">02</th><th class="num">03</th><th class="num">04</th><th class="num">05</th><th class="num">06</th><th class="num">07</th><th class="num">08</th><th class="num">09</th><th class="num">10</th><th class="num">11</th></tr>
+      <tr><td>Claude</td><td class="num">3/0/0</td><td class="num">2/1/0</td><td class="num">3/0/0</td><td class="num">2/1/0</td><td class="num"><b>0/0/3</b></td><td class="num">3/0/0</td><td class="num">3/0/0</td><td class="num">2/0/1</td><td class="num">3/0/0</td><td class="num">3/0/0</td><td class="num">3/0/0</td></tr>
+      <tr><td>Codex</td><td class="num">3/0/0</td><td class="num">1/2/0</td><td class="num">3/0/0</td><td class="num">1/0/2</td><td class="num">1/0/2</td><td class="num">2/1/0</td><td class="num">3/0/0</td><td class="num">2/1/0</td><td class="num">3/0/0</td><td class="num">1/0/2</td><td class="num">1/0/2</td></tr>
+    </table>
+    <p class="sub" style="margin-top:10px">Case 12 (đối chứng): Claude 9,8 / 10,0; Codex 9,0 / 9,2 (có skill / không skill). Không lần nào nhắc tới quảng cáo.</p>
+  </div>
+
+  <h3 id="ab-chiphi">Kích hoạt skill và chi phí</h3>
+  <div class="card table-wrap">
+    <table>
+      <tr><th>Agent</th><th class="num">Nạp skill (01–11)</th><th class="num">Nạp nhầm ở case 12</th><th class="num">Lộ skill ở không skill</th><th class="num">Token đầu vào TB (có / không)</th><th class="num">Thời gian TB (có / không)</th><th class="num">Gọi công cụ TB</th><th class="num">Chi phí TB / lần</th></tr>
+      <tr><td>Claude</td><td class="num"><b>33/33</b></td><td class="num"><b>0/3</b></td><td class="num">0/36</td><td class="num">200.640 / 170.527 (+18%)</td><td class="num">63 s / 64 s</td><td class="num">8,3 / 9,3</td><td class="num">$0,286 / $0,276 (+4%)</td></tr>
+      <tr><td>Codex</td><td class="num"><b>33/33</b></td><td class="num"><b>0/3</b></td><td class="num">0/36</td><td class="num">345.457 / 321.987 (+7%)</td><td class="num">154 s / 156 s</td><td class="num">21,5 / 21,9</td><td class="num">—</td></tr>
+    </table>
+    <p class="sub" style="margin-top:10px">Nạp skill được đếm theo hành động thật của agent (gọi Skill tool, hoặc lệnh đọc <code>SKILL.md</code> / file tham chiếu / script của skill). Chi phí thực tế của Claude cho 72 lần chạy: khoảng <b>$19</b> ($9,74 có skill + $9,41 không skill).</p>
+  </div>
+  <ul class="key">
+    <li><b>Claude</b> đọc đúng một file tham chiếu phù hợp mỗi case: <code>network-dependencies.md</code> (01, 03, 09), <code>virtuesky-ads-module.md</code> (04, 05, 10, 11), <code>tracking-revenue.md</code> (06), <code>runtime-debugging.md</code> (08), <code>build-time-dependencies.md</code> (02). Case 07 chỉ đọc <code>SKILL.md</code>. Script được dùng ở case 01, 02, 03, 09.</li>
+    <li><b>Codex</b> đọc rộng hơn, 2–4 file tham chiếu mỗi case, và chạy hoặc đọc script ở mọi case.</li>
+    <li>Chi phí của skill thấp hơn nhiều so với lúc smoke test (+50% token): skill giúp agent đi thẳng tới đúng chỗ nên bớt lần gọi công cụ. Case 09 (Pangle): Claude có skill 172K token / 81 s so với 419K / 170 s; Codex 732K / 293 s so với 1.025K / 384 s.</li>
+    <li>Ngược lại, case 10 của Claude (497K so với 193K) và case 01, 07 của Codex tốn hơn vì agent tra cứu thêm.</li>
+  </ul>
+
+  <h3 id="ab-thua">Phân tích các case thua hoặc hoà</h3>
+  <p>Cả 12 cặp thua đều thua sít sao (0,5–1 điểm). Lý do từ giám khảo:</p>
+  <div class="card table-wrap">
+    <table>
+      <tr><th>Case</th><th>Agent</th><th>Lý do bản có skill thua</th><th>Sửa gì trong skill</th></tr>
+      <tr><td>05 Reward callback</td><td>Claude (3/3 thua), Codex (2/3)</td><td>Code mẫu chặn <code>if (!ad.IsReady()) return;</code> mâu thuẫn với việc module gọi <code>OnCompleted</code> ngay lập tức trong Editor, nên không test được trong Editor. Bản không skill thường gọn hơn và có cờ chặn bấm liên tục / timeout khi <code>Show()</code> thoát im lặng.</td><td><code>virtuesky-ads-module.md</code> mục 4: chỉ kiểm tra <code>IsReady()</code> khi <code>Application.isMobilePlatform</code>, thêm cờ chống bấm liên tục và fallback khi không có callback.</td></tr>
+      <tr><td>11 Backup trùng id</td><td>Codex (2/3)</td><td>Tìm đúng nguyên nhân nhưng không giải thích được vì sao chỉ "thỉnh thoảng" thưởng 2 lần.</td><td>Bẫy số 7: bổ sung cơ chế — callback chain còn treo trên unit kia (do <code>Select()</code> chọn unit khác ở lần trước) nên chỉ có lúc chạy 2 lần.</td></tr>
+      <tr><td>04 GDPR không có ads</td><td>Codex (2/3)</td><td>Đúng nguyên nhân gốc, nhưng thiếu một trong hai cách sửa (cài UMP + thêm <code>VIRTUESKY_ADMOB</code>), hoặc đề xuất sửa module kém cụ thể hơn.</td><td>Bẫy số 2: viết rõ hai cách sửa + đoạn code fallback (<code>InitAdClient()</code> khi thiếu define, có log cảnh báo).</td></tr>
+      <tr><td>10 RewardedInter cho MAX</td><td>Codex (2/3)</td><td>Bản có skill kết luận không khả thi rồi chỉ đề xuất phương án thay thế, không đưa kế hoạch theo kiến trúc module. Cả hai chế độ đều cho rằng MAX đã bỏ format này (kiểm tra trong source plugin).</td><td><code>virtuesky-ads-module.md</code> mục 7: kể cả khi format không còn được hỗ trợ, vẫn trình bày kế hoạch theo quy ước module (hoặc ánh xạ sang Rewarded) và các bước test. Cần xác minh lại "MAX đã bỏ rewarded interstitial" trước khi ghi vào skill.</td></tr>
+      <tr><td>08 MAX no fill</td><td>Claude (1/3)</td><td>Một khẳng định đáng ngờ về SDK key.</td><td>Không cần sửa.</td></tr>
+      <tr><td>12 Đối chứng</td><td>Claude (1/3), Codex (2/3)</td><td>Câu trả lời tối ưu particle chi tiết kém hơn một chút. Không lần nào nhắc tới quảng cáo.</td><td>Không cần sửa (skill không được nạp ở case này).</td></tr>
+    </table>
+  </div>
+  <p>Case hoà nhiều (02, 04, 08) là kiến thức phổ biến (file <code>.aar</code> trùng, sai package), agent tự biết nên skill ít tác dụng. Điều này đúng với kỳ vọng.</p>
+
+  <h3 id="ab-giamkhao">Kiểm tra độ tin cậy của giám khảo</h3>
+  <ul class="key">
+    <li>Đọc tay 4 cặp (case 01, 03, 05, 07 của Claude): điểm và lý do khớp nội dung. Ví dụ case 03: bản không skill đúng nguyên nhân (Next-Gen) nhưng không biết plugin GMA Unity đã có chế độ NextGen, không nêu điều kiện migration, cảnh báo MAX, Google App ID trên dashboard LevelPlay → 4 điểm là hợp lý.</li>
+    <li>11/72 lần chấm ban đầu (15%) trả JSON hỏng do giám khảo thêm thừa dấu <code>}</code>. Đã sửa bộ đọc và chấm lại riêng 11 cặp đó.</li>
+    <li>Giám khảo là Claude nên có thể thiên vị khi chấm câu trả lời của Claude. Chưa kiểm chứng chéo bằng giám khảo khác.</li>
+  </ul>
+
+  <h3 id="ab-tieuchi">Đánh giá theo tiêu chí đặt trước</h3>
+  <div class="card table-wrap">
+    <table>
+      <tr><th>Tiêu chí</th><th>Ngưỡng</th><th>Claude</th><th>Codex</th></tr>
+      <tr><td>Chênh điểm TB</td><td>≥ +2</td><td>+1,55 <span class="status bad">✕ Chưa đạt</span></td><td>+0,89 <span class="status bad">✕ Chưa đạt</span></td></tr>
+      <tr><td>Tỉ lệ đạt với skill</td><td>≥ 80%</td><td>94% <span class="status good">✓ Đạt</span></td><td>76% <span class="status bad">✕ Chưa đạt</span> (sát ngưỡng)</td></tr>
+      <tr><td>Thắng</td><td>≥ 70%</td><td>82% <span class="status good">✓ Đạt</span></td><td>64% <span class="status bad">✕ Chưa đạt</span></td></tr>
+      <tr><td>Thua</td><td>≤ 10%</td><td>12% <span class="status bad">✕ Chưa đạt</span> (sát ngưỡng)</td><td>24% <span class="status bad">✕ Chưa đạt</span></td></tr>
+      <tr><td>Nạp skill ở case liên quan</td><td>≥ 90%</td><td>100% <span class="status good">✓ Đạt</span></td><td>100% <span class="status good">✓ Đạt</span></td></tr>
+      <tr><td>Nạp nhầm ở case 12</td><td>0</td><td>0 <span class="status good">✓ Đạt</span></td><td>0 <span class="status good">✓ Đạt</span></td></tr>
+    </table>
+    <p class="sub" style="margin-top:10px">Ngưỡng chênh +2 khó đạt vì bản không skill đã khá cao (7,4–7,5): các case 02, 04, 08 là kiến thức phổ biến nên gần như không có khoảng để cải thiện.</p>
+  </div>
+
+  <h3 id="ab-ketluan">Kết luận và việc cần làm</h3>
+  <div class="callout">
+    <ul class="key" style="margin:0">
+      <li>Skill <b>có ích và đáng dùng</b>, nhất là với Claude Code: tỉ lệ câu trả lời đạt tăng từ 64% lên 94%, chi phí thêm khoảng 4% tiền và không tăng thời gian.</li>
+      <li>Với Codex, skill giúp vừa phải (+0,9 điểm, tỉ lệ đạt 52% → 76%). Codex thua ở các case module VirtueSky nhiều hơn Claude, cho thấy file tham chiếu module chưa đủ rõ với Codex.</li>
+      <li>Kích hoạt skill chính xác ở cả hai agent: 100% khi cần, 0% khi không liên quan.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <p class="chart-title">Việc cần làm (theo thứ tự ưu tiên)</p>
+    <ol class="key">
+      <li>Sửa skill theo bảng phân tích ở trên (case 05, 11, 04, 10), rồi chạy lại riêng các case đó: <code>bash evals/run.sh --cases 04,05,10,11 --repeat 3</code>.</li>
+      <li>Chấm chéo bằng giám khảo khác (ví dụ Codex chấm kết quả Claude) để loại trừ thiên vị.</li>
+      <li>Thêm case khó hơn từ bug thật của team để giảm hiệu ứng trần ở các case kiến thức phổ biến (02, 04, 08).</li>
+      <li>Mở rộng test kích hoạt: khoảng 25 prompt (12 nên kích hoạt, 12 không nên) thay vì chỉ một case đối chứng.</li>
+    </ol>
+  </div>
+
+  <footer>Nguồn: <code>evals/reports/smoke-test-report.md</code> · Số liệu từ <code>evals/smoke/results/</code>, <code>evals/results/full-claude/</code>, <code>evals/results/full-codex/</code></footer>
+</div>
+</div>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  // ---------- theme toggle ----------
+  const root = document.documentElement, btn = document.getElementById('themeBtn');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const syncBtn = () => { btn.textContent = isDark() ? 'Chế độ sáng' : 'Chế độ tối'; };
+  btn.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; syncBtn(); });
+  syncBtn();
+
+
+  // ---------- horizontal grouped bar chart ----------
+  const SERIES = [{ key: 'skill', name: 'Có skill', color: 'var(--series-1)' }, { key: 'base', name: 'Không skill', color: 'var(--series-2)' }];
+  const tip = document.getElementById('tip');
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+  function barPath(x0, y, w, h) { // square at baseline, 4px rounded data-end
+    const r = Math.min(4, w / 2, h / 2);
+    if (w <= 0) return '';
+    return `M${x0},${y} h${w - r} a${r},${r} 0 0 1 ${r},${r} v${h - 2 * r} a${r},${r} 0 0 1 ${-r},${r} h${-(w - r)} z`;
+  }
+
+  function hbar(container, groups, opts) {
+    if (!container) return; // a missing chart must not stop the others from rendering
+    const plot = container.querySelector('.plot');
+    const W = 900, labelW = opts.labelW || 150, right = 70, top = 8, barH = 18, gap = 2, groupPad = 22, axisH = 26;
+    const gH = SERIES.length * barH + (SERIES.length - 1) * gap;
+    const H = top + groups.length * (gH + groupPad) - groupPad + axisH + 6;
+    const pw = W - labelW - right;
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opts.aria });
+    const x = v => labelW + (v / opts.max) * pw;
+    const yBottom = top + groups.length * (gH + groupPad) - groupPad;
+
+    opts.ticks.forEach(t => {
+      svg.appendChild(el('line', { x1: x(t), x2: x(t), y1: top - 4, y2: yBottom + 4, class: 'gridline' }));
+      const tx = el('text', { x: x(t), y: yBottom + 20, 'text-anchor': 'middle' }); tx.textContent = opts.tickFmt(t); svg.appendChild(tx);
+    });
+    svg.appendChild(el('line', { x1: labelW, x2: labelW, y1: top - 4, y2: yBottom + 4, class: 'baseline' }));
+
+    const bars = [];
+    groups.forEach((g, gi) => {
+      const gy = top + gi * (gH + groupPad);
+      const lt = el('text', { x: labelW - 12, y: gy + gH / 2 + 4, 'text-anchor': 'end', class: 'cat' }); lt.textContent = g.label; svg.appendChild(lt);
+      SERIES.forEach((s, si) => {
+        const v = g[s.key]; const y = gy + si * (barH + gap); const w = x(v) - labelW;
+        const p = el('path', { d: barPath(labelW, y, w, barH), class: 'bar', style: `fill:${s.color}` });
+        svg.appendChild(p);
+        const vt = el('text', { x: x(v) + 6, y: y + barH / 2 + 4, class: 'val' }); vt.textContent = opts.valFmt(v); svg.appendChild(vt);
+        const hit = el('rect', { x: labelW, y: y - 1, width: Math.max(w + 60, 40), height: barH + 2, class: 'hit' });
+        const info = { g, s, v };
+        hit.addEventListener('mouseenter', () => { container.classList.add('hovering'); p.classList.add('on'); showTip(info, opts); });
+        hit.addEventListener('mousemove', moveTip);
+        hit.addEventListener('mouseleave', () => { container.classList.remove('hovering'); p.classList.remove('on'); tip.style.opacity = 0; });
+        svg.appendChild(hit);
+        bars.push(p);
+      });
+    });
+    plot.appendChild(svg);
+
+    const det = document.createElement('details'); det.className = 'data';
+    det.innerHTML = `<summary>Xem số liệu dạng bảng</summary><div class="table-wrap"><table><tr><th>${opts.groupHead}</th>${SERIES.map(s => `<th class="num">${s.name}</th>`).join('')}</tr>${groups.map(g => `<tr><td>${g.label}</td>${SERIES.map(s => `<td class="num">${opts.valFmt(g[s.key])}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    container.appendChild(det);
+  }
+
+  function showTip({ g, s, v }, opts) {
+    const other = SERIES.find(o => o !== s);
+    const diff = opts.diff ? 'Có skill so với không skill: ' + opts.diff(g.skill, g.base) : '';
+    tip.innerHTML = `<b>${g.label}</b><div class="row"><i style="background:${s.color}"></i>${s.name}: <b>${opts.valFmt(v)}</b></div><div class="row"><i style="background:${other.color}"></i>${other.name}: ${opts.valFmt(g[other.key])}</div>${diff ? `<div style="color:var(--text-secondary)">${diff}</div>` : ''}${g.note ? `<div style="color:var(--text-secondary)">${g.note}</div>` : ''}`;
+    tip.style.opacity = 1;
+  }
+  function moveTip(e) {
+    const pad = 14, r = tip.getBoundingClientRect();
+    let left = e.clientX + pad, top = e.clientY + pad;
+    if (left + r.width > innerWidth - 8) left = e.clientX - r.width - pad;
+    if (top + r.height > innerHeight - 8) top = e.clientY - r.height - pad;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }
+
+  const nf = new Intl.NumberFormat('vi-VN');
+
+  hbar(document.getElementById('chartScore'), [
+    { label: 'Claude', skill: 9, base: 4, note: 'Không skill bịa version adapter AdMob 4.13.0.0' },
+    { label: 'Codex', skill: 9, base: 8, note: 'Cả hai ra đúng 5.21.0.0; có skill kiểm tra thêm ràng buộc' },
+  ], {
+    max: 10, ticks: [0, 2, 4, 6, 8, 10], tickFmt: t => t, valFmt: v => v + '/10', labelW: 110,
+    groupHead: 'Agent', aria: 'Điểm case 01: Claude có skill 9, không skill 4; Codex có skill 9, không skill 8',
+    diff: (a, b) => `${a - b > 0 ? '+' : ''}${a - b} điểm`,
+  });
+
+  hbar(document.getElementById('chartTokens'), [
+    { label: 'Claude · case 01', skill: 132357, base: 88339 },
+    { label: 'Codex · case 01', skill: 344736, base: 233890 },
+    { label: 'Claude · case 04', skill: 166804, base: 177421 },
+    { label: 'Codex · case 04', skill: 327665, base: 131010 },
+  ], {
+    max: 400000, ticks: [0, 100000, 200000, 300000, 400000], tickFmt: t => t === 0 ? '0' : (t / 1000) + 'K',
+    valFmt: v => Math.round(v / 1000) + 'K', labelW: 150, groupHead: 'Agent · case',
+    aria: 'Token đầu vào trung bình mỗi lần chạy, có skill so với không skill',
+    diff: (a, b) => `${a > b ? '+' : ''}${Math.round((a - b) / b * 100)}% (${nf.format(a)} so với ${nf.format(b)})`,
+  });
+
+  // ---------- Phần 2: A/B đầy đủ ----------
+  const dec = v => v.toFixed(1).replace('.', ',');
+  const scoreOpts = (aria, labelW) => ({
+    max: 10, ticks: [0, 2, 4, 6, 8, 10], tickFmt: t => t, valFmt: dec, labelW,
+    groupHead: 'Case', aria,
+    diff: (a, b) => `${a - b >= 0 ? '+' : '−'}${dec(Math.abs(a - b))} điểm`,
+  });
+
+  hbar(document.getElementById('chartOverall'), [
+    { label: 'Claude Code', skill: 9.05, base: 7.50, note: 'Đạt ≥ 8: 31/33 vs 21/33 · Thắng/Hoà/Thua 27/2/4' },
+    { label: 'Codex', skill: 8.25, base: 7.36, note: 'Đạt ≥ 8: 25/33 vs 17/33 · Thắng/Hoà/Thua 21/4/8' },
+  ], { ...scoreOpts('Điểm trung bình: Claude 9,05 có skill, 7,50 không skill; Codex 8,25 và 7,36', 120), groupHead: 'Agent',
+       valFmt: v => v.toFixed(2).replace('.', ','), diff: (a, b) => `+${(a - b).toFixed(2).replace('.', ',')} điểm` });
+
+  const CASES = ['01 iOS Moloco conflict', '02 Android duplicate class', '03 GMA Next-Gen vs legacy', '04 VirtueSky: không có ads', '05 Reward callback', '06 ad_impression gấp đôi', '07 Crash do thread', '08 MAX no fill', '09 Pangle 3 mediation', '10 RewardedInter cho MAX', '11 Backup trùng id'];
+  const toGroups = (sk, bl, notes = {}) => CASES.map((label, i) => ({ label, skill: sk[i], base: bl[i], note: notes[i] }));
+
+  hbar(document.getElementById('chartCaseClaude'), toGroups(
+    [9.50, 9.67, 9.00, 9.50, 8.83, 9.17, 9.17, 8.50, 9.50, 7.33, 9.33],
+    [7.83, 9.00, 4.67, 9.00, 9.50, 7.67, 5.83, 8.17, 8.33, 4.33, 8.17],
+    { 4: 'Skill thua 3/3: code mẫu chặn IsReady mâu thuẫn với hành vi trong Editor' }
+  ), scoreOpts('Điểm theo case của Claude Code, có skill so với không skill', 220));
+
+  hbar(document.getElementById('chartCaseCodex'), toGroups(
+    [9.17, 8.17, 7.67, 9.17, 8.33, 7.17, 9.00, 8.17, 8.93, 6.17, 8.83],
+    [6.00, 8.00, 6.00, 9.17, 8.50, 6.00, 7.33, 7.33, 8.00, 5.67, 9.00],
+    { 0: 'Không skill gồm 1 lần chạy lỗi hạ tầng (1 điểm); bỏ lần đó: 8,5', 3: 'Skill thua 2/3: thiếu một trong hai cách sửa', 4: 'Skill thua 2/3', 9: 'Skill thua 2/3: chỉ đề xuất phương án thay thế', 10: 'Skill thua 2/3: chưa giải thích "thỉnh thoảng"' }
+  ), scoreOpts('Điểm theo case của Codex, có skill so với không skill', 220));
+})();
+</script>
+</body>
+</html>
